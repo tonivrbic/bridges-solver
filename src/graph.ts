@@ -1,5 +1,6 @@
 import type { ExtractedIsland, GraphNode, Puzzle } from "./models";
 import {
+  isIsland,
   traverseDown,
   traverseLeft,
   traverseRight,
@@ -29,7 +30,7 @@ function extractIslands(puzzle: Puzzle) {
   const islands: ExtractedIsland[] = [];
   puzzle.forEach((row, i) => {
     row.forEach((item, j) => {
-      if (item > "0" && item < "9") {
+      if (isIsland(item)) {
         islands.push({
           position: [i, j],
           value: item,

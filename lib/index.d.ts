@@ -20,9 +20,10 @@ export type Puzzle = string[][];
 /**
  * Solves the bridges puzzle.
  * @param bridgesPuzzle A 2D matrix representing the puzzle where zeros represent empty spaces.
- * @param depth The recursion depth of the algorithm. Default value is 2.
+ * @param depth With 0 the puzzle is solved only with rules, without any guessing. With 1 or more
+ * all possibilities are searched if the rules are not enough. Default value is 2.
  * @param checkForMultipleSolutions Whether to check for multiple solutions. Default value is false.
- * This option can be time intensive when set to true.
+ * At most 1000 solutions are returned.
  */
 export declare function solver(
   bridgesPuzzle: number[][],

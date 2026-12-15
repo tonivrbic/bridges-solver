@@ -49,10 +49,28 @@ The solver function returns a result object with the solved status, final soluti
 ```typescript
 interface SolverResult {
   solved: boolean;
-  solution: Puzzle;
-  steps: Puzzle[];
+  solution?: Puzzle;
+  steps?: Puzzle[];
+  multipleSolutions?: Set<string>;
 }
 ```
+
+Every step contains all bridges of the previous step. If the puzzle is solved and has a single `solution`, then it is also the last step.
+
+### Options
+
+```typescript
+solver(puzzle, depth, checkForMultipleSolutions);
+```
+
+| Parameter                   | Default | Meaning |
+| --------------------------- | ------- | ------- |
+| `depth`                     | `2`     | With `0` the puzzle is solved only with rules, without any guessing. With `1` or more all possibilities are searched if the rules are not enough. |
+| `checkForMultipleSolutions` | `false` | Look for other solutions too. |
+
+If `checkForMultipleSolutions` is set and the puzzle has more than one solution, they are returned in `multipleSolutions` as JSON strings (at most 1000) and `solution` is not set. The steps then contain only the bridges that all solutions have in common.
+
+The search gives up on extremely large and densely packed puzzles (for example 25x25 with an island on every second field) if it takes too long. Such a puzzle is returned as not solved, or with only the solutions that were found until then.
 
 The solution of the above puzzle:
 
@@ -84,3 +102,9 @@ To build the package run the following script:
 ```
 npm run build
 ```
+
+# Releasing
+
+1. Run `npm version <new version> --no-git-tag-version` and `npm run build`, and merge the changes to master.
+2. Publish a GitHub release on master with the tag `v<new version>`. The workflow tests the package and stages it on npm.
+3. Approve the version on npm with 2FA, in the "Staged Packages" tab or with `npm stage approve <stage-id>`.

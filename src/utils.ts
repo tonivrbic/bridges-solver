@@ -9,7 +9,7 @@ export function traverseUp(puzzle: Puzzle, x: number, y: number) {
     if (puzzle[row][y] === "=" || puzzle[row][y] === "-") {
       return 0;
     }
-    if (puzzle[row][y] > "0" && puzzle[row][y] < "9") {
+    if (isIsland(puzzle[row][y])) {
       return {
         bridges: detectBridges(puzzle[row + 1][y]),
         position: [row, y],
@@ -30,7 +30,7 @@ export function traverseDown(puzzle: Puzzle, x: number, y: number) {
     if (puzzle[row][y] === "=" || puzzle[row][y] === "-") {
       return 0;
     }
-    if (puzzle[row][y] > "0" && puzzle[row][y] < "9") {
+    if (isIsland(puzzle[row][y])) {
       return {
         bridges: detectBridges(puzzle[row - 1][y]),
         position: [row, y],
@@ -46,11 +46,11 @@ export function traverseDown(puzzle: Puzzle, x: number, y: number) {
  * @returns Return 0 if a neighbor was not found, otherwise returns an object with found neighbor
  */
 export function traverseRight(puzzle: Puzzle, x: number, y: number) {
-  for (let column = y + 1; column < puzzle.length; column++) {
+  for (let column = y + 1; column < puzzle[x].length; column++) {
     if (puzzle[x][column] === "$" || puzzle[x][column] === "|") {
       return 0;
     }
-    if (puzzle[x][column] > "0" && puzzle[x][column] < "9") {
+    if (isIsland(puzzle[x][column])) {
       return {
         bridges: detectBridges(puzzle[x][column - 1]),
         position: [x, column],
@@ -70,7 +70,7 @@ export function traverseLeft(puzzle: Puzzle, x: number, y: number) {
     if (puzzle[x][column] === "$" || puzzle[x][column] === "|") {
       return 0;
     }
-    if (puzzle[x][column] > "0" && puzzle[x][column] < "9") {
+    if (isIsland(puzzle[x][column])) {
       return {
         bridges: detectBridges(puzzle[x][column + 1]),
         position: [x, column],
@@ -81,16 +81,17 @@ export function traverseLeft(puzzle: Puzzle, x: number, y: number) {
   return 0;
 }
 
+/**
+ * Returns true if the field of the puzzle is an island. An island with a value over 8 can not
+ * be completed, but it is still an island that blocks the bridges of others.
+ */
+export function isIsland(field: string) {
+  return Number(field) > 0;
+}
+
 /** Gets the neighbors of a node. */
 export function getNeighbors(node: GraphNode) {
   return node.neighbors.filter((n) => !!n);
-}
-
-/** Gets number of not completed bridges.  */
-export function getBridgesNotCompleted(node: GraphNode) {
-  return getNeighbors(node)
-    .filter((x) => !x.done)
-    .reduce((a, b) => a + b.bridges, 0);
 }
 
 /** Gets number of bridges. */
@@ -275,7 +276,7 @@ export function clamp(min: number, max: number, value: number) {
 }
 
 /** Detects bridge characters in the puzzle. */
-function detectBridges(field: string) {
+export function detectBridges(field: string) {
   if (field === "=" || field === "$") {
     return 2;
   }
